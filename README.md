@@ -17,6 +17,7 @@ NuciWeb.Automation is a .NET library that provides a backend-agnostic abstractio
 - [Compatibility](#compatibility)
 - [Installation](#installation)
   - [Package Manager Installation](#package-manager-installation)
+- [Configuration](#configuration)
 - [Development](#development)
   - [Requirements](#requirements)
   - [Setup](#setup)
@@ -47,6 +48,7 @@ NuciWeb.Automation is a .NET library that provides a backend-agnostic abstractio
 - Wait for element existence, visibility, selection, and state changes.
 - Execute scripts, handle alerts, select options, and update checkboxes.
 - Retry selected DOM reads when `RetryOnDomFailure` is enabled.
+- Bind `NuciWebAutomationDebugSettings` from the `debugSettings` configuration section through `AddNuciWebAutomationDebugSettings`.
 
 ## 🚀 Usage
 
@@ -70,6 +72,14 @@ public sealed class LoginAutomation(IWebProcessor webProcessor, string password)
 ```
 
 The package does not include a browser engine or a ready-to-run driver. The consuming application must provide a concrete implementation.
+
+Register the debug settings from the consuming application's configuration:
+
+```csharp
+using NuciWeb.Automation;
+
+services.AddNuciWebAutomationDebugSettings(configuration);
+```
 
 ### Implementing A Backend
 
@@ -109,6 +119,20 @@ Or, via the `Package Manager Console`:
 Install-Package NuciWeb.Automation
 ```
 
+## ⚙️ Configuration
+
+The library exposes `NuciWebAutomationDebugSettings`, bound from the `debugSettings` section and registered through `AddNuciWebAutomationDebugSettings`.
+
+```csharp
+services.AddNuciWebAutomationDebugSettings(configuration);
+```
+
+| Section | Key | Type | Default | Required | Description |
+|---------|-----|------|---------|----------|-------------|
+| `debugSettings` | `crashScreenshotFileName` | `string` | `""` | No | File name for a crash screenshot; capture is enabled when non-blank. |
+| `debugSettings` | `crashPageFileName` | `string` | `""` | No | File name for a crash page snapshot; capture is enabled when non-blank. |
+| `debugSettings` | `isDebugMode` | `bool` | `false` | No | Enables debug mode; `IsHeadless` is its inverse. |
+
 ## 🛠️ Development
 
 ### Requirements
@@ -146,6 +170,9 @@ dotnet format
 
 | Package | Version | Scope | Purpose |
 |---------|---------|-------|---------|
+| `Microsoft.Extensions.Configuration.Abstractions` | 11.0.0 | Runtime | Configuration section contract for settings binding. |
+| `Microsoft.Extensions.DependencyInjection.Abstractions` | 11.0.0 | Runtime | Service collection registration contract. |
+| `Microsoft.Extensions.Options.ConfigurationExtensions` | 11.0.0 | Runtime | Configuration binding and options registration. |
 | `NuciWeb` | 4.1.0 | Runtime | Shared web utility types used by the automation abstraction. |
 | `NUnit` | 5.0.0 | Development | Unit-test framework. |
 | `Moq` | 4.21.0 | Development | Test doubles for unit tests. |
@@ -174,6 +201,7 @@ The repository contains the library project, its unit tests, and shared reposito
 
 | Directory | Purpose |
 |-----------|---------|
+| `NuciWeb.Automation/Configuration/` | Public settings classes. |
 | `NuciWeb.Automation/Utils/` | Internal execution and retry utilities. |
 | `.github/workflows/` | Build and release automation. |
 

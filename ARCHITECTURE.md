@@ -103,7 +103,9 @@ The principal runtime sequence is:
 | `WebProcessor` | Shared tab state, navigation, DOM helpers, waits, retries, selection, and disposal orchestration | `IWebProcessor`, `ExecutionUtils`, `NuciWeb` HTML attribute constants | Instantiated by consuming application; state lives for processor lifetime |
 | Concrete `WebProcessor` subclass | Implements browser-specific `Perform*` operations | Selected browser automation backend | Owned and composed by consuming application |
 | `ExecutionUtils` | Supports retry-until-result behavior used by DOM reads | `WebProcessor`, .NET timing APIs | Stateless utility |
-| `NuciWeb.Automation.UnitTests` | Verifies public behavior with test doubles and focused test fixtures | NUnit, Moq, library project | Test-only project |
+| `NuciWebAutomationDebugSettings` | Holds debug-mode and crash-capture configuration bound from the `debugSettings` section | .NET base types | Singleton registered by consuming application through `AddNuciWebAutomationDebugSettings` |
+| `ServiceCollectionExtensions` | Binds and registers `NuciWebAutomationDebugSettings` in the dependency injection container | `Microsoft.Extensions.*`, `NuciWebAutomationDebugSettings` | Static registration helper |
+| `NuciWeb.Automation.UnitTests` | Verifies public behavior with test doubles and focused test fixtures | NUnit, Moq, `Microsoft.Extensions.*`, library project | Test-only project |
 
 ## 💾 Data Architecture
 
@@ -122,6 +124,7 @@ flowchart LR
 |---------------|-------|----------------------------|--------------------------|
 | Tab identifiers and current tab | `WebProcessor` | `IList<string>` plus `string`, held in memory | Created, switched, and removed during processor lifetime; closed during disposal |
 | Retry and random-selection state | `WebProcessor` | `bool` and `Random` fields/properties | Exists for processor lifetime; no persistence |
+| Debug settings | Consuming application via `NuciWebAutomationDebugSettings` | Configuration values bound from `debugSettings` section | Registered as singleton; owned by consuming application |
 | Browser page and DOM state | Concrete adapter and browser backend | Backend-specific browser session state | External to the library; changed by navigation and interaction operations |
 
 ## 🔌 Interfaces and Integrations
@@ -131,6 +134,8 @@ flowchart LR
 | `IWebProcessor` | Inbound | .NET interface for tabs, navigation, DOM interaction, waits, alerts, selection, and disposal | Library | Invalid tab ownership raises `ArgumentException`; backend failures propagate through the implementation |
 | Protected `Perform*` methods | Outbound from shared orchestration | Abstract methods implemented by a concrete `WebProcessor` subclass | Concrete adapter | Adapter-defined browser-driver exceptions propagate to the caller |
 | `NuciWeb` HTML attribute names | Inbound dependency | `HtmlAttributeNames` values used for common attribute lookup | `WebProcessor` | Package/API incompatibility can prevent build or alter attribute selection |
+| `IConfiguration` (`debugSettings` section) | Inbound | Configuration binding for crash-capture file names and debug mode | `AddNuciWebAutomationDebugSettings` | Missing section leaves empty/default values |
+| `IServiceCollection` | Inbound | Registration of `NuciWebAutomationDebugSettings` as singleton alongside `IOptions<NuciWebAutomationDebugSettings>` | `AddNuciWebAutomationDebugSettings` | Resolution failure only when the helper is not called |
 | Browser automation backend | Outbound | Backend-specific API selected by the concrete adapter | Consuming application and adapter | Network, browser, DOM, and driver failures are backend-specific |
 
 ## 🔀 Key Processes
@@ -175,6 +180,10 @@ The library does not authenticate users, authorise application actions, persist 
 ### Error Handling
 
 Shared orchestration raises argument errors for invalid or unknown tabs and may expose collection or conversion failures from its convenience methods. Backend and browser failures are not normalised into a library-wide exception type; they propagate from the concrete adapter. Wait loops stop when their condition succeeds or the default timeout elapses, without an explicit timeout exception in the shared implementation.
+
+### Configuration
+
+The library defines `NuciWebAutomationDebugSettings` (the `debugSettings` section) and registers it through `AddNuciWebAutomationDebugSettings`; consuming applications own configuration files and provider precedence. `WebProcessor` remains configured through its public properties and method arguments. `NuciWebAutomationDebugSettings` defaults to disabled debug mode and empty crash file names.
 
 ### Concurrency and Resource Use
 
@@ -266,6 +275,14 @@ dotnet test NuciWeb.Automation.UnitTests/NuciWeb.Automation.UnitTests.csproj
 
 The implementation must preserve tab identifiers, current-tab selection, disposal behavior, synchronous method semantics, and the public `IWebProcessor` contract while translating operations to the selected browser backend.
 
+### Debug Settings Binding
+
+1. Define a `debugSettings` section in the consuming application's configuration.
+2. Call `services.AddNuciWebAutomationDebugSettings(configuration)` at composition time.
+3. Inject `NuciWebAutomationDebugSettings` into the concrete processor or driver factory.
+
+The binding preserves the `SectionName`, camelCase keys, and default-disabled capture semantics.
+
 ## 📝 Architecture Decisions
 
 | Decision | Rationale | Consequence | Record |
@@ -280,6 +297,8 @@ The implementation must preserve tab identifiers, current-tab selection, disposa
 |------|------|
 | Public automation contract | `NuciWeb.Automation/IWebProcessor.cs` |
 | Shared orchestration and lifecycle | `NuciWeb.Automation/WebProcessor.cs` |
+| Debug settings | `NuciWeb.Automation/Configuration/NuciWebAutomationDebugSettings.cs` |
+| Settings registration helper | `NuciWeb.Automation/ServiceCollectionExtensions.cs` |
 | Retry utility | `NuciWeb.Automation/Utils/ExecutionUtils.cs` |
 | Unit-test fixtures | `NuciWeb.Automation.UnitTests/` |
 | Project and package metadata | `NuciWeb.Automation/NuciWeb.Automation.csproj` |
