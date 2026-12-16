@@ -182,9 +182,10 @@ dotnet format
 | Workflow | Purpose | What it does |
 |----------|---------|--------------|
 | [`.NET`](https://github.com/hmlendea/nuciweb.automation/blob/master/.github/workflows/dotnet.yml) | Build validation | Restores, builds, and tests the solution on Linux, macOS, and Windows on pushes and pull requests to `master`. |
-| [`Security`](https://github.com/hmlendea/nuciweb.automation/blob/master/.github/workflows/security.yml) | Security validation | Checks vulnerable NuGet packages and runs CodeQL analysis for C# on pushes, pull requests, and a weekly schedule. |
+| [`Dependabot`](https://github.com/hmlendea/nuciweb.automation/blob/master/.github/dependabot.yml) | Dependency updates | Opens weekly pull requests to keep NuGet package references current, validated by the `.NET` workflow. |
 | [`GitHub Release`](https://github.com/hmlendea/nuciweb.automation/blob/master/.github/workflows/github-release.yml) | GitHub package release | Packs the project and uploads the NuGet package to a published GitHub release with a SHA256 checksum. |
 | [`NuGet.org Release`](https://github.com/hmlendea/nuciweb.automation/blob/master/.github/workflows/nuget-release.yml) | NuGet publication | Packs the project and publishes it to NuGet.org after a GitHub release is published. |
+| [`Security`](https://github.com/hmlendea/nuciweb.automation/blob/master/.github/workflows/security.yml) | Security validation | Checks vulnerable NuGet packages and runs CodeQL analysis for C# on pushes, pull requests, and a weekly schedule. |
 
 ## 🗂️ Project Structure
 
