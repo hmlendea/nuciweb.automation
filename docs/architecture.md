@@ -17,7 +17,7 @@ flowchart LR
 
 ## Ownership
 
-`WebProcessor` owns the ordered `Tabs` collection, `CurrentTab`, retry preference, random selector, default timing, and disposal traversal. The adapter owns driver handles, browser commands, page state, and backend-specific exceptions. No component in this repository owns persistence or a browser process.
+`WebProcessor` owns the ordered `Tabs` collection, `CurrentTab`, retry preference, random selector, default timing, and disposal traversal. The adapter owns driver handles, browser commands, page state, and backend-specific exceptions. `NuciWebAutomationDebugSettings` is bound from the consuming application's configuration through `AddNuciWebAutomationDebugSettings` and is owned by the consuming application's composition boundary. No component in this repository owns persistence or a browser process.
 
 ## Delegation rule
 

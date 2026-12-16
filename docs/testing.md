@@ -11,6 +11,7 @@ Fixtures cover:
 - existence and visibility aggregates;
 - waits and text-length polling;
 - pointer movement, clicks, checkbox updates, and select operations;
-- scripts, page source, and alerts.
+- scripts, page source, and alerts;
+- `NuciWebAutomationDebugSettings` defaults, computed flags, and `debugSettings` section binding through `AddNuciWebAutomationDebugSettings`.
 
 Run the complete suite with `dotnet test` or target `NuciWeb.Automation.UnitTests/NuciWeb.Automation.UnitTests.csproj` directly.
