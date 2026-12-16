@@ -9,6 +9,7 @@ This document describes the security policy for NuciWeb.Automation, including su
 - [Scope](#scope)
 - [Disclosure Policy](#disclosure-policy)
 - [Automated Security Scanning](#automated-security-scanning)
+- [Dependency Updates](#dependency-updates)
 
 ## 🛡️ Supported Versions
 
@@ -59,3 +60,7 @@ This repository runs automated security scans on pushes, pull requests, and a we
 - **C# source code** CodeQL analysis builds the solution and uploads results to GitHub Code Scanning.
 
 Results are published to the [Security](https://github.com/hmlendea/nuciweb.automation/security) tab and the [Actions](https://github.com/hmlendea/nuciweb.automation/actions/workflows/security.yml) workflow page.
+
+## 📦 Dependency Updates
+
+[Dependabot](https://github.com/hmlendea/nuciweb.automation/blob/master/.github/dependabot.yml) opens weekly pull requests to keep NuGet package references current. Each pull request is validated by the [`.NET`](https://github.com/hmlendea/nuciweb.automation/actions/workflows/dotnet.yml) workflow before merge.
